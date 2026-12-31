@@ -2,29 +2,24 @@
 
 Minimal personal site for **Truzzle** (`musician, writer, gamedev, modder.`).
 
-## Tabs
+## Pages & Tabs
 
 - **music** (`#music`) — SoundCloud link and upcoming releases
-- **writing** (`#writing`) — Project codenames, blog, and short stories
-- **games** (`#games`) — Game projects
+- **writing** (`#writing`) — Project codenames (linking to `project-moments.html`), blog, and short stories
+- **games** (`#games`) — Game projects (linking to `project-moments.html#game`)
 - **mods** (`#mods`) — Minecraft mods
+- **about me** (`#about`) — Bio, optional details, and links
+- **[`project-moments.html`](project-moments.html)** — Dedicated page for Project Moments (overview, book, game adaptation, updates)
 
 ## Adding Content
 
 All content lives in [`js/data.js`](js/data.js).
 
-- **Add a blog post:** append to `SITE.writing.blog.posts`
-  ```js
-  {
-    title: 'Post title',
-    date: '2027-01-01',
-    summary: 'Optional short summary.',
-    body: ['First paragraph.', 'Second paragraph.']
-    // or url: 'https://...' to link externally
-  }
-  ```
-- **Add a short story:** append to `SITE.writing.shortStories.items` using the same format.
-- **Add songs, games, or mods:** append objects to `SITE.music.releases`, `SITE.games.items`, or `SITE.mods.items`.
+- **About Me:** fill in `SITE.about.paragraphs`, optional `SITE.about.facts`, and optional `SITE.about.links`.
+- **Project Moments page:** edit `SITE.projectMoments` (`overview`, `book`, `game`, and `updates`).
+- **Blog posts:** append to `SITE.writing.blog.posts` (use `body: ['...']` for inline reading or `url: 'https://...'`).
+- **Short stories:** append to `SITE.writing.shortStories.items` using the same format.
+- **Music, games, or mods:** edit `SITE.music.releases`, `SITE.games.items`, or `SITE.mods.items`.
 
 ## Local Preview
 

@@ -1,7 +1,7 @@
 /* ==========================================================================
    Truzzle — Site Data
    Edit this file to add music, writing projects, blog posts, short stories,
-   games, and Minecraft mods.
+   games, Minecraft mods, your About Me section, and Project Moments info.
    ========================================================================== */
 
 window.SITE = {
@@ -19,7 +19,7 @@ window.SITE = {
     soundcloudLabel: 'soundcloud.com/truzzle',
     releases: [
       {
-        title: 'Unannounced Album',
+        title: 'Upcoming Album',
         meta: '2027',
         note: '',
         url: ''
@@ -33,7 +33,8 @@ window.SITE = {
       {
         codename: 'Project Moments',
         meta: 'most progress',
-        description: 'Dystopian sci-fi story.'
+        description: 'Dystopian sci-fi story.',
+        pageUrl: 'project-moments.html'
       },
       {
         codename: 'Project Sin',
@@ -68,6 +69,7 @@ window.SITE = {
         title: 'Project Moments \u2014 Part 1',
         meta: 'announced',
         description: 'Game adaptation of the first Project Moments book.',
+        pageUrl: 'project-moments.html#game',
         links: []
       }
     ],
@@ -78,7 +80,7 @@ window.SITE = {
     items: [
       {
         title: "Truzzle\u2019s Armory",
-        meta: 'fabric',
+        meta: 'fabric \u00B7 coming soon - 2027',
         description: '',
         links: []
       },
@@ -89,5 +91,51 @@ window.SITE = {
         links: []
       }
     ]
+  },
+
+  /* ------------------------------------------------------------------------
+     ABOUT ME TAB — fill this in whenever you want
+     ------------------------------------------------------------------------ */
+  about: {
+    // Add paragraphs as strings: ['First paragraph.', 'Second paragraph.']
+    paragraphs: [],
+
+    // Optional key/value details:
+    // facts: [
+    //   { label: 'pronouns', value: '...' },
+    //   { label: 'tools', value: '...' },
+    //   { label: 'into', value: '...' }
+    // ]
+    facts: [],
+
+    // Optional extra links shown only on the about tab
+    links: []
+  },
+
+  /* ------------------------------------------------------------------------
+     PROJECT MOMENTS DEDICATED PAGE (project-moments.html)
+     ------------------------------------------------------------------------ */
+  projectMoments: {
+    title: 'project moments',
+    tagline: 'A dystopian sci-fi story — and its game adaptation.',
+    overview: [
+      'Project Moments is currently the writing project furthest along in development.',
+      'More lore, world notes, and progress updates will live here.'
+    ],
+    book: {
+      status: 'most progress',
+      genre: 'dystopian sci-fi',
+      description: 'First entry in the Project Moments story.',
+      // Add chapters, excerpts, or dev notes here later:
+      notes: []
+    },
+    game: {
+      title: 'Project Moments \u2014 Part 1',
+      status: 'announced',
+      description: 'The game adaptation of the first Project Moments book.',
+      notes: [],
+      links: []
+    },
+    updates: []
   }
 };

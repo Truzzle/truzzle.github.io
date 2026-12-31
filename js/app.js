@@ -1,6 +1,6 @@
 /* ==========================================================================
    Truzzle — Tabbed Portfolio Script
-   Plain JS, hash routing (#music, #writing, #games, #mods)
+   Plain JS, hash routing (#music, #writing, #games, #mods, #about)
    ========================================================================== */
 
 (function () {
@@ -9,7 +9,14 @@
   const site = window.SITE;
   if (!site) return;
 
-  const TABS = ['music', 'writing', 'games', 'mods'];
+  const TABS = [
+    { key: 'music', label: 'music' },
+    { key: 'writing', label: 'writing' },
+    { key: 'games', label: 'games' },
+    { key: 'mods', label: 'mods' },
+    { key: 'about', label: 'about me' }
+  ];
+  const TAB_KEYS = TABS.map((t) => t.key);
 
   const siteNameEl = document.getElementById('site-name');
   const siteBioEl = document.getElementById('site-bio');
@@ -33,12 +40,12 @@
   function safeUrl(url) {
     if (!url || typeof url !== 'string') return '';
     const trimmed = url.trim();
-    return /^(https?:\/\/|mailto:|\/|#)/i.test(trimmed) ? esc(trimmed) : '';
+    return /^(https?:\/\/|mailto:|\/|#|[a-z0-9._-]+\.html)/i.test(trimmed) ? esc(trimmed) : '';
   }
 
   function getHashTab() {
     const h = window.location.hash.replace('#', '').toLowerCase();
-    return TABS.includes(h) ? h : 'music';
+    return TAB_KEYS.includes(h) ? h : 'music';
   }
 
   function renderChrome() {
@@ -46,14 +53,12 @@
     siteBioEl.textContent = site.bio;
     footerCopyEl.textContent = site.copyright;
 
-    const linksHtml = (site.links || [])
+    topLinksEl.innerHTML = (site.links || [])
       .map((l) => {
         const href = safeUrl(l.url);
         return href ? `<a href="${href}" target="_blank" rel="noopener noreferrer">${esc(l.label)} &#8599;</a>` : '';
       })
       .join('');
-
-    topLinksEl.innerHTML = linksHtml;
 
     footerLinksEl.innerHTML = (site.links || [])
       .map((l) => {
@@ -64,19 +69,19 @@
   }
 
   function renderTabs() {
-    tabBarEl.innerHTML = TABS.map((key) => {
-      const selected = key === activeTab;
+    tabBarEl.innerHTML = TABS.map((tab) => {
+      const selected = tab.key === activeTab;
       return `
         <button
           type="button"
           class="tab-btn"
-          id="tab-${key}"
+          id="tab-${tab.key}"
           role="tab"
           aria-selected="${selected ? 'true' : 'false'}"
           aria-controls="panel"
           tabindex="${selected ? '0' : '-1'}"
-          data-tab="${key}"
-        >${key}</button>
+          data-tab="${tab.key}"
+        >${esc(tab.label)}</button>
       `;
     }).join('');
 
@@ -98,7 +103,7 @@
   }
 
   function setTab(key, pushHash) {
-    if (!TABS.includes(key)) return;
+    if (!TAB_KEYS.includes(key)) return;
     activeTab = key;
 
     tabBarEl.querySelectorAll('.tab-btn').forEach((btn) => {
@@ -209,17 +214,21 @@
   function renderWriting() {
     const w = site.writing;
     const projectsHtml = (w.projects || [])
-      .map(
-        (p) => `
+      .map((p) => {
+        const pageHref = safeUrl(p.pageUrl);
+        const titleEl = pageHref
+          ? `<h3 class="codename" style="margin:0"><a class="row-link-title" href="${pageHref}">${esc(p.codename)}<span class="arrow" aria-hidden="true">&#8594;</span></a></h3>`
+          : `<h3 class="codename" style="margin:0">${esc(p.codename)}</h3>`;
+        return `
           <li class="row">
             <div class="row-head">
-              <h3 class="codename" style="margin:0">${esc(p.codename)}</h3>
+              ${titleEl}
               ${p.meta ? `<span class="row-meta">${esc(p.meta)}</span>` : ''}
             </div>
             ${p.description ? `<p class="row-desc">${esc(p.description)}</p>` : ''}
           </li>
-        `
-      )
+        `;
+      })
       .join('');
 
     const blogUrl = safeUrl(w.blog && w.blog.url);
@@ -247,18 +256,22 @@
   function renderGames() {
     const g = site.games;
     const itemsHtml = (g.items || [])
-      .map(
-        (item) => `
+      .map((item) => {
+        const pageHref = safeUrl(item.pageUrl);
+        const titleEl = pageHref
+          ? `<h3 class="row-title"><a class="row-link-title" href="${pageHref}">${esc(item.title)}<span class="arrow" aria-hidden="true">&#8594;</span></a></h3>`
+          : `<h3 class="row-title">${esc(item.title)}</h3>`;
+        return `
           <li class="row">
             <div class="row-head">
-              <h3 class="row-title">${esc(item.title)}</h3>
+              ${titleEl}
               ${item.meta ? `<span class="row-meta"><span class="accent">${esc(item.meta)}</span></span>` : ''}
             </div>
             ${item.description ? `<p class="row-desc">${esc(item.description)}</p>` : ''}
             ${renderLinks(item.links)}
           </li>
-        `
-      )
+        `;
+      })
       .join('');
 
     return `
@@ -295,6 +308,55 @@
     `;
   }
 
+  function renderAbout() {
+    const a = site.about || {};
+    const hasParagraphs = Array.isArray(a.paragraphs) && a.paragraphs.length > 0;
+    const hasFacts = Array.isArray(a.facts) && a.facts.length > 0;
+    const hasLinks = Array.isArray(a.links) && a.links.some((l) => safeUrl(l.url));
+
+    const bioHtml = hasParagraphs
+      ? `<div class="prose">${a.paragraphs.map((p) => `<p>${esc(p)}</p>`).join('')}</div>`
+      : `<p class="empty-line">nothing here yet \u2014 edit SITE.about in js/data.js to fill this in.</p>`;
+
+    const factsHtml = hasFacts
+      ? `
+        <div class="block">
+          <h2 class="block-heading">details</h2>
+          <ul class="rows">
+            ${a.facts
+              .map(
+                (f) => `
+                  <li class="fact-row">
+                    <span class="fact-label">${esc(f.label)}</span>
+                    <span class="fact-value">${esc(f.value)}</span>
+                  </li>
+                `
+              )
+              .join('')}
+          </ul>
+        </div>
+      `
+      : '';
+
+    const linksHtml = hasLinks
+      ? `
+        <div class="block">
+          <h2 class="block-heading">elsewhere</h2>
+          ${renderLinks(a.links)}
+        </div>
+      `
+      : '';
+
+    return `
+      <div class="block">
+        <h2 class="block-heading">about me</h2>
+        ${bioHtml}
+      </div>
+      ${factsHtml}
+      ${linksHtml}
+    `;
+  }
+
   function renderPanel() {
     panelEl.setAttribute('aria-labelledby', `tab-${activeTab}`);
 
@@ -302,6 +364,7 @@
     else if (activeTab === 'writing') panelEl.innerHTML = renderWriting();
     else if (activeTab === 'games') panelEl.innerHTML = renderGames();
     else if (activeTab === 'mods') panelEl.innerHTML = renderMods();
+    else if (activeTab === 'about') panelEl.innerHTML = renderAbout();
 
     panelEl.querySelectorAll('.readable-trigger').forEach((btn) => {
       btn.addEventListener('click', () => {
