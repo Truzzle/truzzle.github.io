@@ -23,6 +23,8 @@ window.SITE = {
   music: {
     soundcloudUrl: 'https://soundcloud.com/truzzle',
     soundcloudLabel: 'soundcloud.com/truzzle',
+    // Paste a SoundCloud player embed URL here to show an embedded player
+    soundcloudEmbedUrl: '',
     releases: [
       {
         title: 'Upcoming Album',
@@ -55,15 +57,17 @@ window.SITE = {
     ],
 
     // Blog section under Writing
-    // Add entries as: { title: 'Post title', date: '2027-01-01', summary: '...', url: 'https://...' }
-    // Or omit url and pass body: ['Paragraph 1', 'Paragraph 2'] to make it readable inline.
+    // Drop a .md file into content/blog/ and add:
+    //   { title: 'Post title', date: '2027-01-01', summary: '...', file: 'content/blog/my-post.md' }
+    // Also supports inline body: ['Paragraph 1', 'Paragraph 2'] or external url: 'https://...'
     blog: {
       url: '', // optional external blog URL
       posts: []
     },
 
     // Short Stories section under Writing
-    // Add entries as: { title: 'Story title', date: '2027-01-01', meta: 'short story', summary: '...', body: ['...'] }
+    // Drop a .md file into content/stories/ and add:
+    //   { title: 'Story title', date: '2027-01-01', meta: 'short story', summary: '...', file: 'content/stories/my-story.md' }
     shortStories: {
       items: []
     }

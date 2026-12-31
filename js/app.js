@@ -1,6 +1,7 @@
 /* ==========================================================================
    Truzzle — Tabbed Portfolio Script
-   Plain JS, hash routing (#music, #writing, #games, #mods, #about)
+   Plain JS, hash routing (#music, #writing, #games, #mods, #about),
+   SoundCloud embed, and safe zero-build Markdown reader for blog & stories.
    ========================================================================== */
 
 (function () {
@@ -27,6 +28,7 @@
   const footerCopyEl = document.getElementById('footer-copy');
   const footerLinksEl = document.getElementById('footer-links');
 
+  const mdCache = new Map();
   let activeTab = getHashTab();
 
   function esc(val) {
@@ -41,7 +43,132 @@
   function safeUrl(url) {
     if (!url || typeof url !== 'string') return '';
     const trimmed = url.trim();
-    return /^(https?:\/\/|mailto:|\/|#|[a-z0-9._/-]+\.(html|png|jpe?g|webp|gif|svg))/i.test(trimmed) ? esc(trimmed) : '';
+    return /^(https?:\/\/|mailto:|\/|#|[a-z0-9._/-]+\.(html|png|jpe?g|webp|gif|svg|md))/i.test(trimmed)
+      ? esc(trimmed)
+      : '';
+  }
+
+  // Minimal safe Markdown -> HTML renderer (escapes HTML first to avoid XSS)
+  function renderMarkdown(mdText) {
+    const src = String(mdText || '').replace(/\r\n/g, '\n');
+    const blocks = [];
+    let codeBlock = null;
+    let listType = null;
+    let listItems = [];
+    let paraLines = [];
+
+    function inline(text) {
+      let s = esc(text);
+      // Inline code
+      s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
+      // Links [label](url)
+      s = s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (m, label, url) => {
+        const clean = safeUrl(url.replace(/&amp;/g, '&'));
+        if (!clean) return label;
+        const ext = /^https?:\/\//i.test(url) ? ' target="_blank" rel="noopener noreferrer"' : '';
+        return `<a href="${clean}"${ext}>${label}</a>`;
+      });
+      // Bold & italic
+      s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+      s = s.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+      return s;
+    }
+
+    function flushPara() {
+      if (paraLines.length) {
+        blocks.push(`<p>${inline(paraLines.join(' '))}</p>`);
+        paraLines = [];
+      }
+    }
+
+    function flushList() {
+      if (listItems.length && listType) {
+        blocks.push(`<${listType}>${listItems.map((li) => `<li>${inline(li)}</li>`).join('')}</${listType}>`);
+        listItems = [];
+        listType = null;
+      }
+    }
+
+    const lines = src.split('\n');
+    for (const raw of lines) {
+      if (codeBlock !== null) {
+        if (/^```/.test(raw.trim())) {
+          blocks.push(`<pre><code>${esc(codeBlock.join('\n'))}</code></pre>`);
+          codeBlock = null;
+        } else {
+          codeBlock.push(raw);
+        }
+        continue;
+      }
+
+      const fence = raw.trim().match(/^```/);
+      if (fence) {
+        flushPara();
+        flushList();
+        codeBlock = [];
+        continue;
+      }
+
+      const trimmed = raw.trim();
+      if (!trimmed) {
+        flushPara();
+        flushList();
+        continue;
+      }
+
+      if (/^---+$/.test(trimmed) || /^\*\*\*+$/.test(trimmed)) {
+        flushPara();
+        flushList();
+        blocks.push('<hr>');
+        continue;
+      }
+
+      const heading = trimmed.match(/^(#{1,4})\s+(.*)$/);
+      if (heading) {
+        flushPara();
+        flushList();
+        const lvl = heading[1].length;
+        blocks.push(`<h${lvl}>${inline(heading[2])}</h${lvl}>`);
+        continue;
+      }
+
+      const quote = trimmed.match(/^>\s?(.*)$/);
+      if (quote) {
+        flushPara();
+        flushList();
+        blocks.push(`<blockquote><p>${inline(quote[1])}</p></blockquote>`);
+        continue;
+      }
+
+      const ul = trimmed.match(/^[-*]\s+(.*)$/);
+      if (ul) {
+        flushPara();
+        if (listType !== 'ul') flushList();
+        listType = 'ul';
+        listItems.push(ul[1]);
+        continue;
+      }
+
+      const ol = trimmed.match(/^\d+\.\s+(.*)$/);
+      if (ol) {
+        flushPara();
+        if (listType !== 'ol') flushList();
+        listType = 'ol';
+        listItems.push(ol[1]);
+        continue;
+      }
+
+      flushList();
+      paraLines.push(trimmed);
+    }
+
+    if (codeBlock !== null) {
+      blocks.push(`<pre><code>${esc(codeBlock.join('\n'))}</code></pre>`);
+    }
+    flushPara();
+    flushList();
+
+    return blocks.join('\n');
   }
 
   function getHashTab() {
@@ -157,10 +284,30 @@
     return `<ul class="rows">${items
       .map((item, idx) => {
         const href = safeUrl(item.url);
+        const mdFile = safeUrl(item.file);
         const metaParts = [item.date, item.meta].filter(Boolean).map(esc).join(' \u00B7 ');
         const hasBody = Array.isArray(item.body) && item.body.length > 0;
 
-        if (href && !hasBody) {
+        if (mdFile || hasBody) {
+          const bodyId = `${groupKey}-body-${idx}`;
+          const initialBody = hasBody
+            ? `${item.body.map((p) => `<p>${esc(p)}</p>`).join('')}${href ? `<p><a href="${href}" target="_blank" rel="noopener noreferrer">external link &#8599;</a></p>` : ''}`
+            : `<p class="row-meta">loading…</p>`;
+          const fileAttr = mdFile ? ` data-md-file="${mdFile}"` : '';
+          const extAttr = href && mdFile ? ` data-ext-url="${href}"` : '';
+          return `
+            <li class="row">
+              <button type="button" class="readable-trigger" aria-expanded="false" aria-controls="${bodyId}"${fileAttr}${extAttr}>
+                <span class="row-title">${esc(item.title)}</span>
+                ${metaParts ? `<span class="row-meta">${metaParts}</span>` : ''}
+              </button>
+              ${item.summary ? `<p class="row-desc">${esc(item.summary)}</p>` : ''}
+              <div class="readable-body" id="${bodyId}">${initialBody}</div>
+            </li>
+          `;
+        }
+
+        if (href) {
           return `
             <li class="row">
               <div class="row-head">
@@ -168,24 +315,6 @@
                 ${metaParts ? `<span class="row-meta">${metaParts}</span>` : ''}
               </div>
               ${item.summary ? `<p class="row-desc">${esc(item.summary)}</p>` : ''}
-            </li>
-          `;
-        }
-
-        if (hasBody) {
-          const bodyId = `${groupKey}-body-${idx}`;
-          const paragraphs = item.body.map((p) => `<p>${esc(p)}</p>`).join('');
-          return `
-            <li class="row">
-              <button type="button" class="readable-trigger" aria-expanded="false" aria-controls="${bodyId}">
-                <span class="row-title">${esc(item.title)}</span>
-                ${metaParts ? `<span class="row-meta">${metaParts}</span>` : ''}
-              </button>
-              ${item.summary ? `<p class="row-desc">${esc(item.summary)}</p>` : ''}
-              <div class="readable-body" id="${bodyId}">
-                ${paragraphs}
-                ${href ? `<p><a href="${href}" target="_blank" rel="noopener noreferrer">external link &#8599;</a></p>` : ''}
-              </div>
             </li>
           `;
         }
@@ -206,6 +335,22 @@
   function renderMusic() {
     const m = site.music;
     const scHref = safeUrl(m.soundcloudUrl);
+    const embedSrc = safeUrl(m.soundcloudEmbedUrl);
+
+    const embedHtml = embedSrc
+      ? `
+        <div class="sc-embed">
+          <iframe
+            height="320"
+            loading="lazy"
+            allow="autoplay"
+            src="${embedSrc}"
+            title="SoundCloud player for Truzzle"
+          ></iframe>
+        </div>
+      `
+      : '';
+
     const releasesHtml = (m.releases || [])
       .map((r) => {
         const href = safeUrl(r.url);
@@ -225,6 +370,7 @@
       <div class="block">
         <h2 class="block-heading">soundcloud</h2>
         ${scHref ? `<a class="link-row" href="${scHref}" target="_blank" rel="noopener noreferrer">${esc(m.soundcloudLabel || m.soundcloudUrl)} &#8599;</a>` : ''}
+        ${embedHtml}
       </div>
       <div class="block">
         <h2 class="block-heading">upcoming</h2>
@@ -379,8 +525,29 @@
     `;
   }
 
+  async function loadMarkdownInto(targetEl, filePath, extUrl) {
+    if (mdCache.has(filePath)) {
+      targetEl.innerHTML = mdCache.get(filePath);
+      return;
+    }
+    try {
+      const res = await fetch(filePath);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const md = await res.text();
+      const html =
+        renderMarkdown(md) +
+        (extUrl ? `<p><a href="${extUrl}" target="_blank" rel="noopener noreferrer">external link &#8599;</a></p>` : '');
+      mdCache.set(filePath, html);
+      targetEl.innerHTML = html;
+    } catch (err) {
+      targetEl.innerHTML = `<p class="row-meta">could not load ${esc(filePath)}</p>`;
+    }
+  }
+
   function renderPanel() {
+    const activeTabObj = TABS.find((t) => t.key === activeTab);
     panelEl.setAttribute('aria-labelledby', `tab-${activeTab}`);
+    panelEl.setAttribute('aria-label', activeTabObj ? activeTabObj.label : activeTab);
 
     if (activeTab === 'music') panelEl.innerHTML = renderMusic();
     else if (activeTab === 'writing') panelEl.innerHTML = renderWriting();
@@ -394,6 +561,13 @@
         const open = !row.classList.contains('is-open');
         row.classList.toggle('is-open', open);
         btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+
+        const mdFile = btn.dataset.mdFile;
+        if (open && mdFile && !btn.dataset.loaded) {
+          btn.dataset.loaded = '1';
+          const bodyEl = document.getElementById(btn.getAttribute('aria-controls'));
+          if (bodyEl) loadMarkdownInto(bodyEl, mdFile, btn.dataset.extUrl || '');
+        }
       });
     });
   }
