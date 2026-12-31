@@ -1,0 +1,409 @@
+/* ==========================================================================
+   Truzzle — truzzle.github.io
+   Minimal flat layout, neon-purple accents, zero bloat
+   ========================================================================== */
+
+:root {
+  --bg: #0b0910;
+  --bg-subtle: #120e1b;
+  --fg: #ebe6f2;
+  --fg-dim: #9e94b0;
+  --fg-muted: #6c627e;
+  --line: #231c31;
+  --line-strong: #392b52;
+
+  --purple: #be63ff;
+  --purple-bright: #d494ff;
+  --purple-soft: rgba(190, 99, 255, 0.12);
+
+  --font-sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --max-w: 700px;
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  scrollbar-color: var(--line-strong) var(--bg);
+}
+
+::selection {
+  background: var(--purple);
+  color: #0b0910;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: 15.5px;
+  line-height: 1.6;
+}
+
+a {
+  color: var(--purple-bright);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: color 140ms ease, border-color 140ms ease;
+}
+
+a:hover {
+  color: var(--fg);
+  border-bottom-color: var(--purple);
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 1.5px solid var(--purple-bright);
+  outline-offset: 3px;
+}
+
+.wrap {
+  width: 100%;
+  max-width: var(--max-w);
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+}
+
+/* ---------- Header ---------- */
+
+header {
+  padding-top: clamp(2.5rem, 6vw, 4.25rem);
+  padding-bottom: 1.5rem;
+}
+
+.header-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+}
+
+.site-name {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 1.65rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  color: var(--fg);
+}
+
+.site-name::before {
+  content: '>';
+  color: var(--purple);
+  margin-right: 0.55rem;
+  font-weight: 400;
+}
+
+.top-links {
+  display: flex;
+  align-items: center;
+  gap: 1.15rem;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+}
+
+.top-links a {
+  color: var(--fg-dim);
+  border-bottom: 0;
+}
+
+.top-links a:hover {
+  color: var(--purple-bright);
+}
+
+.bio {
+  margin: 0.5rem 0 0;
+  color: var(--fg-dim);
+  font-size: 0.95rem;
+}
+
+/* ---------- Nav Tabs ---------- */
+
+nav.tabs {
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.tab-bar {
+  display: flex;
+  align-items: center;
+  gap: 1.65rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.tab-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.tab-btn {
+  position: relative;
+  padding: 0.8rem 0;
+  font-family: var(--font-mono);
+  font-size: 0.86rem;
+  color: var(--fg-muted);
+  white-space: nowrap;
+  transition: color 140ms ease;
+}
+
+.tab-btn:hover {
+  color: var(--fg-dim);
+}
+
+.tab-btn[aria-selected='true'] {
+  color: var(--purple-bright);
+}
+
+.tab-btn[aria-selected='true']::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--purple);
+  box-shadow: 0 0 8px rgba(190, 99, 255, 0.55);
+}
+
+/* ---------- Main Content ---------- */
+
+main {
+  flex: 1;
+  padding-block: 2.25rem 3.5rem;
+}
+
+.block + .block {
+  margin-top: 2.5rem;
+}
+
+.block-heading {
+  margin: 0 0 0.85rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: lowercase;
+  color: var(--purple);
+}
+
+.block-heading::before {
+  content: '// ';
+  color: var(--fg-muted);
+}
+
+.lead-line {
+  margin: 0 0 1.25rem;
+  color: var(--fg-dim);
+  font-size: 0.96rem;
+}
+
+.empty-line {
+  margin: 0;
+  padding: 0.85rem 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  color: var(--fg-muted);
+  font-family: var(--font-mono);
+  font-size: 0.83rem;
+}
+
+.quiet-note {
+  margin: 1.25rem 0 0;
+  color: var(--fg-muted);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+}
+
+/* Flat hairline-separated list (no floating boxes) */
+.rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+
+.row {
+  padding: 1.05rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.row-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+}
+
+.row-title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 500;
+  color: var(--fg);
+}
+
+.row-meta {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--fg-muted);
+}
+
+.row-meta .accent {
+  color: var(--purple-bright);
+}
+
+.row-desc {
+  margin: 0.35rem 0 0;
+  color: var(--fg-dim);
+  font-size: 0.94rem;
+}
+
+.row-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-top: 0.45rem;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+}
+
+/* Codename emphasis inside Writing projects */
+.codename {
+  font-family: var(--font-mono);
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: var(--fg);
+  letter-spacing: -0.01em;
+}
+
+/* Expandable blog / short story entries */
+.readable-trigger {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  text-align: left;
+  padding: 0.15rem 0;
+}
+
+.readable-trigger:hover .row-title {
+  color: var(--purple-bright);
+}
+
+.readable-body {
+  display: none;
+  margin-top: 0.85rem;
+  padding: 0.9rem 1.1rem;
+  background: var(--bg-subtle);
+  border-left: 2px solid var(--purple);
+  color: var(--fg);
+  font-size: 0.95rem;
+  line-height: 1.72;
+}
+
+.row.is-open .readable-body {
+  display: block;
+}
+
+.readable-body p {
+  margin: 0 0 0.85rem;
+}
+
+.readable-body p:last-child {
+  margin-bottom: 0;
+}
+
+/* ---------- External Spotlight Link Row (SoundCloud) ---------- */
+
+.link-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--font-mono);
+  font-size: 0.92rem;
+  padding: 0.45rem 0.85rem;
+  border: 1px solid var(--line-strong);
+  border-left: 2px solid var(--purple);
+  background: var(--bg-subtle);
+  color: var(--purple-bright);
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.link-row:hover {
+  background: var(--purple-soft);
+  border-color: var(--purple);
+  color: var(--fg);
+  border-bottom-color: var(--purple);
+}
+
+/* ---------- Footer ---------- */
+
+footer {
+  border-top: 1px solid var(--line);
+  padding-block: 1.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--fg-muted);
+}
+
+.footer-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+}
+
+.footer-links {
+  display: flex;
+  gap: 1.1rem;
+}
+
+.footer-links a {
+  color: var(--fg-muted);
+  border-bottom: 0;
+}
+
+.footer-links a:hover {
+  color: var(--purple-bright);
+}
+
+/* ---------- Mobile ---------- */
+
+@media (max-width: 520px) {
+  .tab-bar {
+    gap: 1.3rem;
+  }
+
+  .tab-btn {
+    font-size: 0.84rem;
+  }
+
+  .site-name {
+    font-size: 1.45rem;
+  }
+}
