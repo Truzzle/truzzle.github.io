@@ -98,11 +98,11 @@
         </li>
         <li class="fact-row">
           <span class="fact-label">status</span>
-          <span class="fact-value">${esc(book.status || 'in progress')}</span>
+          <span class="fact-value">${esc(book.status || 'in progress & working towards first draft completion')}</span>
         </li>
         <li class="fact-row">
           <span class="fact-label">summary</span>
-          <span class="fact-value">${esc(book.description || '')}</span>
+          <span class="fact-value">${esc(book.description || 'Project Moments is a dystopian sci-fi series, with the first book being the origin story of the MC "V" and her descent into the issues in her city')}</span>
         </li>
       </ul>
       ${book.notes && book.notes.length ? renderNotesList(book.notes, '') : ''}
