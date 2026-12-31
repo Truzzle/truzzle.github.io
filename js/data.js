@@ -1,13 +1,19 @@
 /* ==========================================================================
    Truzzle — Site Data
-   Edit this file to add music, writing projects, blog posts, short stories,
-   games, Minecraft mods, your About Me section, and Project Moments info.
+   Edit this file to update text, images, music, writing, games, and mods.
    ========================================================================== */
 
 window.SITE = {
   name: 'truzzle',
   bio: 'musician, writer, gamedev, modder.',
   copyright: '\u00A9 2026 truzzle',
+
+  // Optional banner image for the main site (drop a file into assets/ and set src)
+  banner: {
+    src: '',      // e.g. 'assets/site-banner.png'
+    alt: '',      // e.g. 'Truzzle banner artwork'
+    caption: ''   // optional short caption below the image
+  },
 
   links: [
     { label: 'github', url: 'https://github.com/Truzzle' },
@@ -33,7 +39,7 @@ window.SITE = {
       {
         codename: 'Project Moments',
         meta: 'most progress',
-        description: 'Dystopian sci-fi story.',
+        description: 'Dystopian sci-fi novel.',
         pageUrl: 'project-moments.html'
       },
       {
@@ -80,7 +86,7 @@ window.SITE = {
     items: [
       {
         title: "Truzzle\u2019s Armory",
-        meta: 'fabric \u00B7 coming soon - 2027',
+        meta: 'fabric \u00B7 coming soon \u00B7 2027',
         description: '',
         links: []
       },
@@ -94,21 +100,13 @@ window.SITE = {
   },
 
   /* ------------------------------------------------------------------------
-     ABOUT ME TAB — fill this in whenever you want
+     ABOUT ME TAB
      ------------------------------------------------------------------------ */
   about: {
-    // Add paragraphs as strings: ['First paragraph.', 'Second paragraph.']
-    paragraphs: [],
-
-    // Optional key/value details:
-    // facts: [
-    //   { label: 'pronouns', value: '...' },
-    //   { label: 'tools', value: '...' },
-    //   { label: 'into', value: '...' }
-    // ]
+    paragraphs: [
+      "I'm Truzzle, a college-student and creative person focused in writing, music, and game development when I have the time. I've spent a few years learning audio mixing and production, and have done some beginner architecture work. This is where you can find updates on my projects."
+    ],
     facts: [],
-
-    // Optional extra links shown only on the about tab
     links: []
   },
 
@@ -117,16 +115,22 @@ window.SITE = {
      ------------------------------------------------------------------------ */
   projectMoments: {
     title: 'project moments',
-    tagline: 'A dystopian sci-fi story — and its game adaptation.',
+    tagline: 'A dystopian sci-fi novel \u2014 and its game adaptation.',
+    // Optional cover / banner image for Project Moments (drop into assets/ and set src)
+    image: {
+      src: '',      // e.g. 'assets/project-moments.png'
+      alt: '',      // e.g. 'Project Moments cover artwork'
+      caption: ''   // optional short caption below the image
+    },
     overview: [
       'Project Moments is currently the writing project furthest along in development.',
       'More lore, world notes, and progress updates will live here.'
     ],
     book: {
-      status: 'most progress',
       genre: 'dystopian sci-fi',
-      description: 'First entry in the Project Moments story.',
-      // Add chapters, excerpts, or dev notes here later:
+      status: 'in progress & working towards first draft completion',
+      description:
+        'Project Moments is a dystopian sci-fi series, with the first book being the origin story of the MC "V" and her descent into the issues in her city',
       notes: []
     },
     game: {

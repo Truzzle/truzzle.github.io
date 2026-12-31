@@ -20,6 +20,7 @@
 
   const siteNameEl = document.getElementById('site-name');
   const siteBioEl = document.getElementById('site-bio');
+  const siteBannerEl = document.getElementById('site-banner');
   const topLinksEl = document.getElementById('top-links');
   const tabBarEl = document.getElementById('tab-bar');
   const panelEl = document.getElementById('panel');
@@ -40,7 +41,7 @@
   function safeUrl(url) {
     if (!url || typeof url !== 'string') return '';
     const trimmed = url.trim();
-    return /^(https?:\/\/|mailto:|\/|#|[a-z0-9._-]+\.html)/i.test(trimmed) ? esc(trimmed) : '';
+    return /^(https?:\/\/|mailto:|\/|#|[a-z0-9._/-]+\.(html|png|jpe?g|webp|gif|svg))/i.test(trimmed) ? esc(trimmed) : '';
   }
 
   function getHashTab() {
@@ -48,10 +49,31 @@
     return TAB_KEYS.includes(h) ? h : 'music';
   }
 
+  function renderBanner() {
+    if (!siteBannerEl) return;
+    const b = site.banner || {};
+    const src = safeUrl(b.src);
+    if (src) {
+      siteBannerEl.innerHTML = `
+        <div class="media-frame has-image">
+          <img src="${src}" alt="${esc(b.alt || site.name)}">
+        </div>
+        ${b.caption ? `<figcaption class="media-caption">${esc(b.caption)}</figcaption>` : ''}
+      `;
+    } else {
+      siteBannerEl.innerHTML = `
+        <div class="media-frame" role="img" aria-label="Banner image slot">
+          <span class="media-placeholder">banner image</span>
+        </div>
+      `;
+    }
+  }
+
   function renderChrome() {
     siteNameEl.textContent = site.name;
     siteBioEl.textContent = site.bio;
     footerCopyEl.textContent = site.copyright;
+    renderBanner();
 
     topLinksEl.innerHTML = (site.links || [])
       .map((l) => {
@@ -217,7 +239,7 @@
       .map((p) => {
         const pageHref = safeUrl(p.pageUrl);
         const titleEl = pageHref
-          ? `<h3 class="codename" style="margin:0"><a class="row-link-title" href="${pageHref}">${esc(p.codename)}<span class="arrow" aria-hidden="true">&#8594;</span></a></h3>`
+          ? `<h3 class="codename" style="margin:0"><a class="row-link-title" href="${pageHref}"><span class="link-text">${esc(p.codename)}</span><span class="arrow" aria-hidden="true">&#8594;</span></a></h3>`
           : `<h3 class="codename" style="margin:0">${esc(p.codename)}</h3>`;
         return `
           <li class="row">
@@ -259,7 +281,7 @@
       .map((item) => {
         const pageHref = safeUrl(item.pageUrl);
         const titleEl = pageHref
-          ? `<h3 class="row-title"><a class="row-link-title" href="${pageHref}">${esc(item.title)}<span class="arrow" aria-hidden="true">&#8594;</span></a></h3>`
+          ? `<h3 class="row-title"><a class="row-link-title" href="${pageHref}"><span class="link-text">${esc(item.title)}</span><span class="arrow" aria-hidden="true">&#8594;</span></a></h3>`
           : `<h3 class="row-title">${esc(item.title)}</h3>`;
         return `
           <li class="row">
@@ -316,7 +338,7 @@
 
     const bioHtml = hasParagraphs
       ? `<div class="prose">${a.paragraphs.map((p) => `<p>${esc(p)}</p>`).join('')}</div>`
-      : `<p class="empty-line">nothing here yet \u2014 edit SITE.about in js/data.js to fill this in.</p>`;
+      : `<p class="empty-line">nothing here yet.</p>`;
 
     const factsHtml = hasFacts
       ? `

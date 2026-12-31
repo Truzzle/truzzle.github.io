@@ -15,6 +15,7 @@ Minimal personal site.
 
 All content lives in [`js/data.js`](js/data.js).
 
+- **Images:** drop files into `assets/` and set `src` / `alt` in `SITE.banner` (main site) or `SITE.projectMoments.image` (Project Moments page).
 - **About Me:** fill in `SITE.about.paragraphs`, optional `SITE.about.facts`, and optional `SITE.about.links`.
 - **Project Moments page:** edit `SITE.projectMoments` (`overview`, `book`, `game`, and `updates`).
 - **Blog posts:** append to `SITE.writing.blog.posts` (use `body: ['...']` for inline reading or `url: 'https://...'`).

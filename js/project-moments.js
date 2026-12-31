@@ -29,7 +29,7 @@
   function safeUrl(url) {
     if (!url || typeof url !== 'string') return '';
     const trimmed = url.trim();
-    return /^(https?:\/\/|mailto:|\/|#|[a-z0-9._-]+\.html)/i.test(trimmed) ? esc(trimmed) : '';
+    return /^(https?:\/\/|mailto:|\/|#|[a-z0-9._/-]+\.(html|png|jpe?g|webp|gif|svg))/i.test(trimmed) ? esc(trimmed) : '';
   }
 
   function renderLinks(links) {
@@ -60,6 +60,28 @@
       .join('')}</ul>`;
   }
 
+  function renderImageSlot() {
+    const img = pm.image || {};
+    const src = safeUrl(img.src);
+    if (src) {
+      return `
+        <figure class="media-slot" aria-label="Project Moments cover image">
+          <div class="media-frame media-frame--tall has-image">
+            <img src="${src}" alt="${esc(img.alt || pm.title || 'Project Moments')}">
+          </div>
+          ${img.caption ? `<figcaption class="media-caption">${esc(img.caption)}</figcaption>` : ''}
+        </figure>
+      `;
+    }
+    return `
+      <figure class="media-slot" aria-label="Project Moments image slot">
+        <div class="media-frame media-frame--tall" role="img" aria-label="Cover image slot">
+          <span class="media-placeholder">project moments image</span>
+        </div>
+      </figure>
+    `;
+  }
+
   // Chrome
   titleEl.textContent = pm.title || 'project moments';
   taglineEl.textContent = pm.tagline || '';
@@ -86,7 +108,8 @@
   contentEl.innerHTML = `
     <div class="block" id="overview">
       <h2 class="block-heading">overview</h2>
-      <div class="prose">${overviewHtml}</div>
+      ${renderImageSlot()}
+      <div class="prose" style="margin-top:1.35rem">${overviewHtml}</div>
     </div>
 
     <div class="block" id="book">
@@ -94,19 +117,18 @@
       <ul class="rows">
         <li class="fact-row">
           <span class="fact-label">genre</span>
-          <span class="fact-value">${esc(book.genre || 'dystopian sci-fi')}</span>
+          <span class="fact-value">${esc(book.genre || '')}</span>
         </li>
         <li class="fact-row">
           <span class="fact-label">status</span>
-          <span class="fact-value">${esc(book.status || 'in progress & working towards first draft completion')}</span>
+          <span class="fact-value">${esc(book.status || '')}</span>
         </li>
         <li class="fact-row">
           <span class="fact-label">summary</span>
-          <span class="fact-value">${esc(book.description || 'Project Moments is a dystopian sci-fi series, with the first book being the origin story of the MC "V" and her descent into the issues in her city')}</span>
+          <span class="fact-value">${esc(book.description || '')}</span>
         </li>
       </ul>
       ${book.notes && book.notes.length ? renderNotesList(book.notes, '') : ''}
-      <p class="quiet-note"><a href="index.html#writing">&larr; back to writing</a></p>
     </div>
 
     <div class="block" id="game">
@@ -114,7 +136,7 @@
       <ul class="rows">
         <li class="row">
           <div class="row-head">
-            <h3 class="row-title">${esc(game.title || 'Project Moments \u2014 Part 1')}</h3>
+            <h3 class="row-title">${esc(game.title || '')}</h3>
             ${game.status ? `<span class="row-meta"><span class="accent">${esc(game.status)}</span></span>` : ''}
           </div>
           ${game.description ? `<p class="row-desc">${esc(game.description)}</p>` : ''}
@@ -122,7 +144,6 @@
         </li>
       </ul>
       ${game.notes && game.notes.length ? renderNotesList(game.notes, '') : ''}
-      <p class="quiet-note"><a href="index.html#games">&larr; back to games</a></p>
     </div>
 
     <div class="block" id="updates">
@@ -131,7 +152,6 @@
     </div>
   `;
 
-  // Smooth jump if user arrived with #game etc.
   if (window.location.hash) {
     const target = document.querySelector(window.location.hash);
     if (target) target.scrollIntoView();
