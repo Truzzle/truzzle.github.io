@@ -1,6 +1,6 @@
 # truzzle.github.io
 
-Minimal personal site for **Truzzle** (`musician, writer, gamedev, modder.`).
+Minimal personal site.
 
 ## Pages & Tabs
 
